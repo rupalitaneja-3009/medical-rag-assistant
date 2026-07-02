@@ -1,0 +1,88 @@
+services:
+  mongodb:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes: ["mongo_data:/data/db"]
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+
+  airflow-init:
+    build: ./ingestion-pipeline
+    depends_on: [postgres]
+    environment: &airflow-env
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session
+      MONGO_URI: mongodb://mongodb:27017/medical_rag
+      AWS_REGION: ${AWS_REGION}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      PINECONE_API_KEY: ${PINECONE_API_KEY}
+      PINECONE_INDEX: ${PINECONE_INDEX}
+      PINECONE_NAMESPACE: ${PINECONE_NAMESPACE:-medical}
+      TITAN_MODEL_ID: ${TITAN_MODEL_ID:-amazon.titan-embed-text-v2:0}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1024}
+      CHUNKER_SIZE: "500"
+      CHUNKER_OVERLAP: "50"
+    command: bash -c "airflow db migrate && airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com || true"
+
+  airflow-webserver:
+    build: ./ingestion-pipeline
+    depends_on: [airflow-init,mongodb]
+    environment: *airflow-env
+    volumes:
+      - ./ingestion-pipeline/dags:/opt/airflow/dags
+      - ./ingestion-pipeline/tasks:/opt/airflow/tasks
+      - ./shared:/shared
+    ports: ["8080:8080"]
+    command: webserver
+
+  airflow-scheduler:
+    build: ./ingestion-pipeline
+    depends_on: [airflow-init,mongodb]
+    environment: *airflow-env
+    volumes:
+      - ./ingestion-pipeline/dags:/opt/airflow/dags
+      - ./ingestion-pipeline/tasks:/opt/airflow/tasks
+      - ./shared:/shared
+    command: scheduler
+
+  reranker-service:
+    build: ./reranker-service
+    ports: ["5001:5001"]
+
+  backend:
+    build: ./backend
+    depends_on: [mongodb,airflow-webserver,reranker-service]
+    env_file: [.env]
+    volumes: ["./shared:/shared"]
+    ports: ["3000:3000"]
+
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    environment:
+      VITE_API_URL: http://localhost:3000/api
+    ports: ["5173:5173"]
+
+  evaluation-dashboard:
+    build:
+      context: .
+      dockerfile: evaluation/Dockerfile
+    depends_on: [backend]
+    environment:
+      RAG_ENGINE_URL: http://backend:3000/api
+      MONGO_URI: mongodb://mongodb:27017/medical_rag
+    volumes: ["./evaluation:/app/evaluation"]
+    ports: ["8501:8501"]
+
+volumes:
+  mongo_data:
+  postgres_data:
