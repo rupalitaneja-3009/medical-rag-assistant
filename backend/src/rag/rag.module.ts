@@ -1,0 +1,18 @@
+import { Module } from "@nestjs/common";
+import { RagController } from "./rag.controller";
+import { RagService } from "./rag.service";
+import { BedrockModule } from "../bedrock/bedrock.module";
+import { VectorStoreModule } from "../vector-store/vector-store.module";
+import { RerankerModule } from "../reranker/reranker.module";
+import { ConversationsModule } from "../conversations/conversations.module";
+@Module({
+  imports: [
+    BedrockModule,
+    VectorStoreModule,
+    RerankerModule,
+    ConversationsModule,
+  ],
+  controllers: [RagController],
+  providers: [RagService],
+})
+export class RagModule {}
