@@ -7,8 +7,9 @@ A production-style Retrieval-Augmented Generation (RAG) system that enables user
 ## Features
 
 - Upload and process medical documents
-- Automated ingestion us
-k- Section-aware document chunking
+- Automated ingestion using Apache Airflow
+- OCR fallback for scanned PDFs
+- Section-aware document chunking
 - Amazon Titan embeddings
 - Pinecone vector search
 - Metadata-filtered retrieval

@@ -1,0 +1,137 @@
+[
+  {
+    "id": "Q001",
+    "patientId": "PAT_001",
+    "question": "What was the patient's primary chief complaint upon admission?",
+    "expectedAnswer": "The patient complained of retrosternal crushing chest pain radiating to the left arm for 3 hours, accompanied by diaphoresis.",
+    "expectedDocumentId": "DOC_PAT_001_01",
+    "expectedChunkIds": ["DOC_PAT_001_01:1:0"],
+    "shouldAnswer": true
+  },
+  {
+    "id": "Q002",
+    "patientId": "PAT_001",
+    "question": "What is the patient's current medication list and dosage instructions?",
+    "expectedAnswer": "Aspirin 81mg PO daily, Clopidogrel 75mg PO daily, Atorvastatin 80mg PO daily, and Metoprolol Succinate 50mg PO daily.",
+    "expectedDocumentId": "DOC_PAT_001_01",
+    "expectedChunkIds": ["DOC_PAT_001_01:1:3"],
+    "shouldAnswer": true
+  },
+  {
+    "id": "Q003",
+    "patientId": "PAT_001",
+    "question": "Were there any specific discharge instructions given regarding physical activity?",
+    "expectedAnswer": "The patient was instructed to avoid lifting objects heavier than 10 lbs for 2 weeks and to participate in cardiac rehabilitation.",
+    "expectedDocumentId": "DOC_PAT_001_01",
+    "expectedChunkIds": ["DOC_PAT_001_01:1:6"],
+    "shouldAnswer": true
+  },
+  {
+    "id": "Q004",
+    "patientId": "PAT_002",
+    "question": "What was the diagnosis for patient PAT_002?",
+    "expectedAnswer": "Acute uncomplicated appendicitis.",
+    "expectedDocumentId": "DOC_PAT_002_01",
+    "expectedChunkIds": ["DOC_PAT_002_01:1:2"],
+    "shouldAnswer": true
+  },
+  {
+    "id": "Q005",
+    "patientId": "PAT_002",
+    "question": "Which surgical procedure did PAT_002 undergo?",
+    "expectedAnswer": "Laparoscopic appendectomy.",
+    "expectedDocumentId": "DOC_PAT_002_01",
+    "expectedChunkIds": ["DOC_PAT_002_01:1:4"],
+    "shouldAnswer": true
+  },
+  {
+    "id": "Q006",
+    "patientId": "PAT_001",
+    "question": "Does patient PAT_001 have a history of diabetes or lung disease?",
+    "expectedAnswer": "I could not find this information in the available documents.",
+    "expectedDocumentId": "DOC_PAT_001_01",
+    "expectedChunkIds": [],
+    "shouldAnswer": false
+  },
+  {
+    "id": "Q007",
+    "patientId": "PAT_002",
+    "question": "What is the medication prescribed to PAT_002 upon discharge?",
+    "expectedAnswer": "Amoxicillin-Clavulanate 875/125mg PO twice daily for 7 days, and Acetaminophen 650mg PO every 6 hours as needed for pain.",
+    "expectedDocumentId": "DOC_PAT_002_01",
+    "expectedChunkIds": ["DOC_PAT_002_01:1:3"],
+    "shouldAnswer": true
+  },
+  {
+    "id": "Q008",
+    "patientId": "PAT_001",
+    "question": "What was the appendectomy surgical finding for patient PAT_001?",
+    "expectedAnswer": "I could not find this information in the available documents.",
+    "expectedDocumentId": "",
+    "expectedChunkIds": [],
+    "shouldAnswer": false
+  },
+  {
+    "id": "Q009",
+    "patientId": "PAT_003",
+    "question": "What are the discharge instructions for PAT_003?",
+    "expectedAnswer": "I could not find this information in the available documents.",
+    "expectedDocumentId": "",
+    "expectedChunkIds": [],
+    "shouldAnswer": false
+  },
+  {
+    "id": "Q010",
+    "patientId": "PAT_002",
+    "question": "Does PAT_002 need to take Metoprolol?",
+    "expectedAnswer": "I could not find this information in the available documents.",
+    "expectedDocumentId": "",
+    "expectedChunkIds": [],
+    "shouldAnswer": false
+  },
+  {
+    "id": "Q011",
+    "patientId": "PAT_001",
+    "question": "Is appendicitis mentioned in PAT_001's documents?",
+    "expectedAnswer": "I could not find this information in the available documents.",
+    "expectedDocumentId": "",
+    "expectedChunkIds": [],
+    "shouldAnswer": false
+  },
+  {
+    "id": "Q012",
+    "patientId": "PAT_002",
+    "question": "What lab investigations were performed for patient PAT_002?",
+    "expectedAnswer": "Complete Blood Count (CBC) showing leukocytosis with white blood cell count of 14,500/uL and ultrasound of the abdomen.",
+    "expectedDocumentId": "DOC_PAT_002_01",
+    "expectedChunkIds": ["DOC_PAT_002_01:1:5"],
+    "shouldAnswer": true
+  },
+  {
+    "id": "Q013",
+    "patientId": "PAT_001",
+    "question": "Summarize the primary diagnosis and treatment course for PAT_001.",
+    "expectedAnswer": "The patient was diagnosed with an Acute Coronary Syndrome (non-ST elevation myocardial infarction). They underwent successful coronary angiography showing 80% stenosis of the LAD which was treated with a drug-eluting stent, followed by initiation of dual antiplatelet therapy.",
+    "expectedDocumentId": "DOC_PAT_001_01",
+    "expectedChunkIds": ["DOC_PAT_001_01:1:2", "DOC_PAT_001_01:1:4"],
+    "shouldAnswer": true
+  },
+  {
+    "id": "Q014",
+    "patientId": "PAT_002",
+    "question": "Who was the admitting doctor for patient PAT_002?",
+    "expectedAnswer": "I could not find this information in the available documents.",
+    "expectedDocumentId": "",
+    "expectedChunkIds": [],
+    "shouldAnswer": false
+  },
+  {
+    "id": "Q015",
+    "patientId": "PAT_999",
+    "question": "What is the diagnosis for patient PAT_999?",
+    "expectedAnswer": "I could not find this information in the available documents.",
+    "expectedDocumentId": "",
+    "expectedChunkIds": [],
+    "shouldAnswer": false
+  }
+]
