@@ -1,0 +1,13 @@
+.env
+**/node_modules/
+**/dist/
+**/.git/
+**/__pycache__/
+*.pyc
+.DS_Store
+__MACOSX/
+shared/uploads/*
+shared/extracted/*
+shared/chunks/*
+shared/reports/*
+!shared/**/.gitkeep
