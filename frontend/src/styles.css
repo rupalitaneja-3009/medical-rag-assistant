@@ -1,0 +1,38 @@
+body {
+  font-family: system-ui;
+  margin: 0;
+  background: #f4f6f8;
+  color: #15202b;
+}
+main {
+  max-width: 780px;
+  margin: 48px auto;
+  background: white;
+  padding: 32px;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px #0001;
+}
+input,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid #ccd4dc;
+  border-radius: 8px;
+}
+textarea {
+  min-height: 120px;
+}
+button {
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 8px;
+  background: #14213d;
+  color: white;
+}
+blockquote {
+  border-left: 4px solid #999;
+  padding-left: 12px;
+  color: #4d5966;
+}
