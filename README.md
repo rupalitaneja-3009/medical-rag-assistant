@@ -20,7 +20,13 @@ A modular retrieval-augmented generation system for querying medical documents, 
 
 ## 1. Project Overview
 
-Medical RAG Assistant is a document-grounded question-answering system designed to extract relevant evidence from medical records without relying on the language model's unaided medical knowledge. It separates document preparation from interactive retrieval and exposes source-level citations to support human review.
+A Retrieval-Augmented Generation (RAG) platform for intelligent information retrieval across patient-specific medical records.
+
+The platform is designed to process medical documents through an asynchronous ingestion pipeline, generate semantic embeddings, and index contextual information for metadata-filtered retrieval.
+
+At query time, the NestJS backend orchestrates vector similarity search, cross-encoder reranking, context selection, and LLM-based response generation. Generated responses are validated against the retrieved source documents, retaining document-level and page-level citations.
+
+The architecture separates document ingestion from real-time inference, allowing both workloads to be managed and optimized independently.
 
 | Problem | Architectural response |
 |---|---|
