@@ -6,18 +6,6 @@ A modular retrieval-augmented generation system for querying medical documents, 
 
 > Implementation status is documented explicitly. **Implemented** denotes code present; **Partial** denotes an integration or capability gap; **Proposed** denotes future engineering work. Use synthetic data only. This repository is not a clinically validated or production-certified application.
 
-## Contents
-
-| Foundation | Workflows and contracts | Operations and quality |
-|---|---|---|
-| [1. Project Overview](#1-project-overview) | [8. Technology Stack](#8-technology-stack) | [15. RAG Evaluation Framework](#15-rag-evaluation-framework) |
-| [2. Key Capabilities](#2-key-capabilities) | [9. End-to-End Workflows](#9-end-to-end-workflows) | [16. Security and Failure Handling](#16-security-and-failure-handling) |
-| [3. System Context](#3-system-context) | [10. Sequence Diagrams](#10-sequence-diagrams) | [17. Non-Functional Requirements](#17-non-functional-requirements) |
-| [4. High-Level Design (HLD)](#4-high-level-design-hld) | [11. Database Design](#11-database-design) | [18. Deployment Architecture](#18-deployment-architecture) |
-| [5. Low-Level Design (LLD)](#5-low-level-design-lld) | [12. API Design and Contracts](#12-api-design-and-contracts) | [19. CI/CD Pipeline](#19-cicd-pipeline) |
-| [6. Component Architecture](#6-component-architecture) | [13. Dependency Injection](#13-dependency-injection) | [20. Scalability and Production Readiness](#20-scalability-and-production-readiness) |
-| [7. Architectural Design Decisions](#7-architectural-design-decisions) | [14. RAG Architecture and Strategy](#14-rag-architecture-and-strategy) | [21. Limitations and Future Roadmap](#21-limitations-and-future-roadmap) |
-
 ## 1. Project Overview
 
 A Retrieval-Augmented Generation (RAG) platform for intelligent information retrieval across patient-specific medical records.
@@ -43,18 +31,18 @@ The architecture separates document ingestion from real-time inference, allowing
 
 ## 2. Key Capabilities
 
-| Capability | Status | Implementation boundary |
-|---|---|---|
-| Document ingestion | Implemented | Multipart API for PDF, TXT and CSV; 10 MiB limit and SHA-256 duplicate check |
-| Asynchronous processing | Implemented | On-demand Airflow DAG following upload |
-| Section-aware chunking | Implemented | Page-level medical heading detection, 500 words and 50-word overlap by default |
-| Vector indexing and retrieval | Partial | Both paths exist; embedding model and namespace currently diverge |
-| Cross-encoder reranking | Implemented | FastAPI CPU inference with vector-score fallback |
-| Grounded answer and citations | Implemented | Context-only JSON response; excerpt and metadata validation |
-| Conversation history | Implemented | MongoDB persistence, not history-conditioned prompting |
-| Evaluation | Partial | Offline evaluator and Streamlit dashboard; current runner/API contract mismatch |
-| OCR | Partial | Helper exists but is not invoked by the DAG |
-| Authentication and patient authorization | Proposed | Patient filtering is not authorization |
+| Capability | Implementation boundary |
+|---|---|
+| Document ingestion | Multipart API for PDF, TXT and CSV; 10 MiB limit and SHA-256 duplicate check |
+| Asynchronous processing | On-demand Airflow DAG following upload |
+| Section-aware chunking | Page-level medical heading detection, 500 words and 50-word overlap by default |
+| Vector indexing and retrieval | Both paths exist; embedding model and namespace currently diverge |
+| Cross-encoder reranking | FastAPI CPU inference with vector-score fallback |
+| Grounded answer and citations | Context-only JSON response; excerpt and metadata validation |
+| Conversation history | MongoDB persistence, not history-conditioned prompting |
+| Evaluation | Offline evaluator and Streamlit dashboard; current runner/API contract mismatch |
+| OCR | Helper exists but is not invoked by the DAG |
+| Authentication and patient authorization | Patient filtering is not authorization |
 
 The React interface supports asking questions and inspecting citations. Upload and conversation lookup are API capabilities, not corresponding frontend screens.
 
@@ -84,8 +72,6 @@ flowchart LR
     API -->|"Filtered retrieval"| PC[("Pinecone")]
     AF -->|"Vector upsert"| PC
 ```
-
-Reviewers and operators are conceptual roles, not authenticated application roles. Bedrock and Pinecone are external managed-service dependencies; MongoDB and PostgreSQL run in the Compose environment. Document content leaves the application boundary when sent to the embedding or generation provider and vector store. Review provider data-handling terms before using anything sensitive.
 
 [Detailed architecture](docs/architecture.md)
 
@@ -151,13 +137,11 @@ flowchart TB
 | Storage | Metadata/history, vectors and artifacts | Cross-store updates are not transactional |
 | Evaluation | Batch assessment separate from user request path | Results are offline artifacts, not live telemetry |
 
-The ingestion/query integration must align model, dimensions, index and namespace before an end-to-end retrieval demo can be considered reliable. See Section 14 for the actual mismatch.
-
 ---
 
 ## 5. Low-Level Design (LLD)
 
-The class diagram describes actual constructor dependencies and public operations. Helpers remain functions; there is no invented repository interface or domain event bus.
+The class diagram describes actual constructor dependencies and public operations.
 
 ```mermaid
 %%{init: {"theme":"neutral"}}%%
@@ -258,8 +242,6 @@ flowchart LR
 | Reranker | Python FastAPI endpoint, in-process CPU cross-encoder loaded at startup |
 | Evaluation | Dataset runner, metric implementations and independent Streamlit dashboard |
 
-Repository layout: [frontend](frontend), [backend](backend), [ingestion-pipeline](ingestion-pipeline), [reranker-service](reranker-service), [evaluation](evaluation), [shared](shared). Modules establish code boundaries; only Compose services establish process boundaries.
-
 ---
 
 ## 7. Architectural Design Decisions
@@ -275,8 +257,6 @@ These decisions are retrospective interpretations of the implementation, not cla
 | Cross-encoder after dense retrieval | More expensive pair scoring applied only to candidate set | CPU inference latency; measure quality gains against dense-only baseline |
 | Explicit abstention | Prefer an unavailable answer over unsupported output | Thresholds may reject valid evidence and require offline calibration |
 | Local shared volume | Simple cross-process artifact exchange in development | Single-host coupling; object storage would decouple workers |
-
-Proposed ADRs should capture context, alternatives, decision, consequences and reversal criteria. See [decision records and architecture](docs/architecture.md).
 
 ---
 
@@ -296,8 +276,6 @@ Proposed ADRs should capture context, alternatives, decision, consequences and r
 | Workflow metadata | PostgreSQL 15 | Airflow metadata only |
 | Evaluation | Python, Streamlit | Offline metrics and report visualization |
 | Local packaging | Docker Compose | Multi-container development topology |
-
-Model identifiers are source defaults, not a guarantee of current provider availability. See [.env.example](.env.example) and [Compose](docker-compose.yml).
 
 ---
 
@@ -325,7 +303,7 @@ flowchart LR
 
 The synchronous upload path returns after DAG submission, not after indexing. PDF extraction uses page text; TXT and CSV are treated as page one. Chunking groups medical sections and defaults to 500 **words** with 50-word overlap. Intermediate JSON artifacts live under shared extracted, chunks, embeddings and reports directories. The DAG includes explicit status updates and error handling; a report failure can leave the document marked INDEXED. OCR is not wired into this DAG.
 
-### Question answering
+### Flow diagram
 
 ```mermaid
 %%{init: {"theme":"neutral"}}%%
@@ -589,8 +567,6 @@ flowchart TB
 | Controllers | Corresponding service class |
 | Provider scope | Default singleton; no explicit request/transient scopes |
 
-Injection makes dependencies explicit and replacement easier in isolated tests, but interfaces, custom tokens and repository abstractions are not implemented. Source: [AppModule](backend/src/app.module.ts), [RagModule](backend/src/rag/rag.module.ts), [DocumentsModule](backend/src/documents/documents.module.ts).
-
 ---
 
 ## 14. RAG Architecture and Strategy
@@ -770,8 +746,6 @@ Open the frontend on localhost:5173, API docs on localhost:3000/docs, Airflow on
 
 ## 19. CI/CD Pipeline
 
-**Proposed — not active.** No GitHub Actions workflow is present in the reviewed tree. A CI/CD design is documented without adding workflow or deployment code.
-
 ```mermaid
 %%{init: {"theme":"neutral"}}%%
 flowchart LR
@@ -785,16 +759,11 @@ flowchart LR
     G -->|Fail| HOLD["Hold release"]
     PROD --> OBS["Monitor and rollback if needed"]
 ```
-
-CI proposal: install backend dependencies from its lockfile, compile NestJS; establish a frontend lockfile and compile Vite; perform Python syntax and dependency checks, import DAG in a representative Airflow environment, validate Compose using dummy credentials, check Markdown links and diagrams. Future quality gates should include synthetic RAG regression once the evaluation contract is aligned.
-
-CD proposal: pin image digests, scan images, publish to approved registry, deploy to a specified staging target, approve promotion and retain a rollback reference. Environment secrets must be supplied at runtime. Production infrastructure and release automation have not been provisioned.
-
 ---
 
 ## 20. Scalability and Production Readiness
 
-### Proposed target architecture — not deployed
+### Proposed target architecture
 
 ```mermaid
 %%{init: {"theme":"neutral"}}%%
@@ -844,5 +813,3 @@ Production readiness requires consistent model configuration, validated API/eval
 | P2 | Evaluate hybrid search, contextual history and caching | Demonstrated quality/latency/cost improvements against baseline |
 
 OCR is a future integration task despite the helper's presence. Conversation persistence does not implement contextual multi-turn reasoning. There is no verified deployment, accuracy benchmark, production compliance status or formal license file in the reviewed tree. This project is intended for learning and portfolio demonstration.
-
-**Documentation map:** [Architecture and decisions](docs/architecture.md) · [Workflows and sequence diagrams](docs/workflows.md) · [Data and API contracts](docs/api-and-data.md) · [Security and reliability](docs/security-and-reliability.md) · [RAG evaluation](docs/rag-evaluation.md) · [Deployment and roadmap](docs/deployment.md).
