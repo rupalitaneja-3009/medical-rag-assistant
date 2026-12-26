@@ -4,8 +4,6 @@
 
 A modular retrieval-augmented generation system for querying medical documents, with a dedicated ingestion pipeline, metadata-filtered vector search, cross-encoder scoring and evidence-linked generation.
 
-> Implementation status is documented explicitly. **Implemented** denotes code present; **Partial** denotes an integration or capability gap; **Proposed** denotes future engineering work. Use synthetic data only. This repository is not a clinically validated or production-certified application.
-
 ## 1. Project Overview
 
 A Retrieval-Augmented Generation (RAG) platform for intelligent information retrieval across patient-specific medical records.
@@ -24,8 +22,6 @@ The architecture separates document ingestion from real-time inference, allowing
 | Document preparation is computationally expensive | Independently scheduled ingestion through Apache Airflow |
 
 **Scope:** engineering demonstration using synthetic or de-identified data only. Not a clinical decision-support product, diagnostic tool, or compliance-certified system. Source citations are evidence pointers, not clinical verification.
-
-**Implementation baseline:** commit [58bb7c8](https://github.com/rupalitaneja-3009/medical-rag-assistant/commit/58bb7c8f2565d8478eb33dfc5e93badd907554d4). The current code is reviewed statically; no live provider calls, measured performance or production deployment are asserted.
 
 ---
 
